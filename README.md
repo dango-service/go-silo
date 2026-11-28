@@ -7,9 +7,9 @@ its database, provider registry, trackers, or synchronization policies.
 client, err := silo.NewClient("http://silo.local:8090", apiKey,
     silo.WithProfile(profileID), silo.WithHTTPClient(httpClient))
 if err != nil { return err }
-libraries, err := client.Libraries(ctx)
-page, err := client.CompletedProgress(ctx, libraryID, cursor, 50)
-item, err := client.Item(ctx, page.Items[0].ItemID)
+libraries, err := client.Library.List(ctx)
+page, err := client.Playback.CompletedProgress(ctx, libraryID, cursor, 50)
+item, err := client.Catalog.Item(ctx, page.Items[0].ItemID)
 ```
 
 Use a durable Silo API key (`sa_...`). Keys scoped to a profile are preferred;
@@ -51,3 +51,31 @@ even when no Dango business logic changes.
 
 Source contract: [Silo OpenAPI v2](https://github.com/Silo-Server/silo-server/blob/main/contracts/api/v2/openapi.json)
 and [native API lifecycle](https://github.com/Silo-Server/silo-server/blob/main/docs/architecture/api-contract.md).
+
+## Services and compatibility
+
+The client composes stateless `Accounts`, `Library`, `Playback`, `Catalog`, and
+`Lists` services. Existing `Client.Profiles`, `Libraries`, `CompletedProgress`,
+`Item`, `Collections`, `Seasons`, and `Episodes` methods remain supported and
+delegate to the same implementations. Grouping services does not change the
+meaning of existing reads.
+
+`client.Lists.ListWatchlist(ctx, ListRequest{Limit: 100})` reads available catalog
+cards. `ListWatchlistTitles` reads external titles not yet in the library. Both
+preserve the opaque native cursor and require an explicit profile. Do not treat
+the disappearance of a title as deletion: watched content, visibility rules and
+movement between lists affect the results. The capability document is exposed
+by `client.Lists.Capabilities(ctx)` without assuming that membership support
+alone grants permission for every list operation.
+
+An available card's `CatalogAddedAt` is a catalog timestamp, not proof of when it
+joined the watchlist. An external title's `AddedAt` is its native membership
+date. The SDK keeps this distinction rather than manufacturing a watch date.
+Unknown external status values are preserved for the consuming application's
+policy. Movie and series TMDB namespaces remain explicit in `MediaType`.
+
+HTTP errors expose status and an optional parsed `RetryAfter` delay; no implicit
+retry or mutation is performed. Successful response bodies are decoded through
+a bounded stream, including detection of bodies that exceed the 8 MiB budget.
+The separate services have no dependency on Dango. Adding these SDK reads does
+not activate a source watchlist import in Dango by itself.
