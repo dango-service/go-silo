@@ -41,13 +41,18 @@ the SDK does not invent a watch date or infer rewatch counts.
 `go test ./...` and `go vet ./...` need only the standard library. Tests use
 local HTTP fixtures and never require a production API key.
 
-The initial SDK is local and unpublished. Dango includes an explicit vendored
-snapshot so Docker and `go build -mod=vendor` work without a sibling checkout or
-a local `replace`. Development against this checkout can use a temporary
-modfile with `replace github.com/dango-service/go-silo => ../go-silo`; do not
-commit a developer-specific path. After a release, update the dependency and
-vendored snapshot together. Updating an SDK dependency is still a Dango release,
-even when no Dango business logic changes.
+The SDK is published at `github.com/dango-service/go-silo`:
+
+```sh
+go get github.com/dango-service/go-silo@latest
+```
+
+For reproducible builds, pin a resolved commit version or an actual release tag.
+Dango also carries a verified vendored snapshot so its container build does not
+require a sibling checkout. Development can use a temporary modfile with a local
+`replace`; never commit a developer-specific absolute path. Update the resolved
+dependency version, checksums and vendored snapshot together. Updating the SDK
+still requires a new consumer build even when its business logic is unchanged.
 
 Source contract: [Silo OpenAPI v2](https://github.com/Silo-Server/silo-server/blob/main/contracts/api/v2/openapi.json)
 and [native API lifecycle](https://github.com/Silo-Server/silo-server/blob/main/docs/architecture/api-contract.md).
