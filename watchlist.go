@@ -20,7 +20,17 @@ type ListRequest struct {
 // not evidence of when the item joined the profile's watchlist.
 type WatchlistItem struct {
 	Item
-	CatalogAddedAt string `json:"added_at"`
+	CatalogAddedAt  string              `json:"added_at"`
+	MetadataStatus  string              `json:"status"`
+	PositionSeconds *float64            `json:"position_seconds"`
+	UserState       *WatchlistUserState `json:"user_state"`
+}
+
+// Pointer fields preserve missing playback/membership evidence as unknown.
+type WatchlistUserState struct {
+	Played       *bool `json:"played"`
+	InWatchlist  *bool `json:"in_watchlist"`
+	WatchedCount *int  `json:"watched_count"`
 }
 
 // WatchlistTitle is an external title that is not available in the library.

@@ -71,6 +71,9 @@ alone grants permission for every list operation.
 An available card's `CatalogAddedAt` is a catalog timestamp, not proof of when it
 joined the watchlist. An external title's `AddedAt` is its native membership
 date. The SDK keeps this distinction rather than manufacturing a watch date.
+Available cards retain optional native playback position and user state with pointer
+fields, distinguishing missing evidence from explicit false or zero. These fields
+do not manufacture watch dates or watchlist membership dates.
 Unknown external status values are preserved for the consuming application's
 policy. Movie and series TMDB namespaces remain explicit in `MediaType`.
 
